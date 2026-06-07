@@ -20,7 +20,7 @@ export function EmptySelection({ onDismiss }: Props) {
       <div className="empty-selection__title">Select some text first</div>
       <div className="empty-selection__hint">
         Highlight a passage in any app, then press{" "}
-        <ShortcutChip>⌘⇧Space</ShortcutChip> again.
+        <ShortcutChip>⌘⌥A</ShortcutChip> again.
       </div>
       <button
         type="button"

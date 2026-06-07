@@ -1,6 +1,6 @@
 //! Global hotkey registration.
 //!
-//! Default: `Cmd+Shift+Space` on macOS, `Ctrl+Shift+Space` on Windows.
+//! Default: `Cmd+Opt+A` on macOS (`Super+Alt+A` on Windows).
 //! Configurable via the settings store; reregistered live via
 //! `commands::settings::set_hotkey`.
 
@@ -14,7 +14,7 @@ use crate::state::AppState;
 use crate::util::{now_ms, PANEL_LABEL};
 
 fn default_shortcut() -> Shortcut {
-    Shortcut::new(Some(Modifiers::SUPER | Modifiers::SHIFT), Code::Space)
+    Shortcut::new(Some(Modifiers::SUPER | Modifiers::ALT), Code::KeyA)
 }
 
 pub fn register_default(app: &App) -> tauri::Result<()> {

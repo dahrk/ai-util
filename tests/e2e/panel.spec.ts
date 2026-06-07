@@ -18,7 +18,7 @@ import {
 const SEEDED = { fireworks_key: "fw_test_key_e2e" };
 
 async function waitForPanelMount(page: import("@playwright/test").Page) {
-  // Idle state shows "Press ⌘⇧Space …" — proves listeners are mounted.
+  // Idle state shows "Press ⌘⌥A …" — proves listeners are mounted.
   await expect(page.getByText(/Press/i).first()).toBeVisible();
 }
 
@@ -26,7 +26,7 @@ test.describe("Panel state machine", () => {
   test("idle state shows the empty hint", async ({ page }) => {
     await gotoWithSettings(page, "/panel", SEEDED);
     await waitForPanelMount(page);
-    await expect(page.locator("code", { hasText: "⌘⇧Space" })).toBeVisible();
+    await expect(page.locator("code", { hasText: "⌘⌥A" })).toBeVisible();
   });
 
   test("selection_captured → picking shows preview + four actions", async ({

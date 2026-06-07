@@ -50,7 +50,7 @@ Produces an unsigned `.app` under `src-tauri/target/release/`. Code signing + no
 ## Usage
 
 1. Select text in any macOS app (Safari, Chrome, VS Code, Notes, Slack, …).
-2. Press **`⌘⇧Space`** (default).
+2. Press **`⌘⌥A`** (default).
 3. Pick an action with `1`–`4` (or click). Tokens stream into the panel.
    - `Enter` → replace the selection in the source app (paste-back preserves your prior clipboard).
    - `C` → copy result to clipboard.
@@ -59,7 +59,7 @@ Produces an unsigned `.app` under `src-tauri/target/release/`. Code signing + no
    - `Esc` → dismiss.
 4. From the menu-bar **tray icon**: open **Settings…** or **Quit**.
 
-The default hotkey is `⌘⇧Space` on macOS and `Ctrl+Shift+Space` on Windows; both are rebindable from Settings and the new chord takes effect immediately.
+The default hotkey is `⌘⌥A` on macOS and `Super+Alt+A` on Windows; both are rebindable from Settings and the new chord takes effect immediately.
 
 ## Configuration
 

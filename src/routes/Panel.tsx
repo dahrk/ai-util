@@ -217,7 +217,7 @@ export default function Panel() {
       {state.kind === "idle" && (
         <div style={{ padding: "var(--panel-padding)" }}>
           <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
-            Press <code>⌘⇧Space</code> to capture a selection.
+            Press <code>⌘⌥A</code> to capture a selection.
           </p>
         </div>
       )}

@@ -132,7 +132,7 @@ function StepWelcome({
       </div>
       <h1 className="onboarding__title">Welcome to AI Text Actions</h1>
       <p className="onboarding__body">
-        Select text in any app, press <ShortcutChip>⌘⇧Space</ShortcutChip>, and apply an AI
+        Select text in any app, press <ShortcutChip>⌘⌥A</ShortcutChip>, and apply an AI
         action: <em>Summarize, Edit, Elaborate, Research</em>. Results stream into a floating
         panel and paste back into your source app.
       </p>
