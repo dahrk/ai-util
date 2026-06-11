@@ -53,24 +53,15 @@ export default function Panel() {
 
   // Refresh the dev_panel_persistent flag on focus so toggling it in Settings
   // takes effect next time the panel is shown.
-  useEffect(() => {
-    const refresh = () => {
-      void getSettings().then((s) => setPersistent(s.dev_panel_persistent));
-    };
-    refresh();
-    let unlistenFn: (() => void) | undefined;
-    let cancelled = false;
-    void getCurrentWindow()
-      .listen<unknown>("tauri://focus", refresh)
-      .then((fn) => {
-        if (cancelled) fn();
-        else unlistenFn = fn;
-      });
-    return () => {
-      cancelled = true;
-      unlistenFn?.();
-    };
-  }, []);
+  const refreshPersistent = () => {
+    void getSettings().then((s) => setPersistent(s.dev_panel_persistent));
+  };
+  useEffect(refreshPersistent, []);
+  useTauriEvent(
+    (cb) => getCurrentWindow().listen<unknown>("tauri://focus", () => cb()),
+    refreshPersistent,
+    [],
+  );
 
   useTauriEvent(
     onSelectionCaptured,

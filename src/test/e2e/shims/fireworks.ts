@@ -122,7 +122,7 @@ export async function streamCompletion(args: RunArgs): Promise<string> {
 export async function fetchModels(
   provider: Provider,
   apiKey: string,
-): Promise<{ id: string; label: string | null }[]> {
+): Promise<{ id: string; label: string | null; context_length: number | null }[]> {
   const url =
     provider === "fireworks"
       ? "https://api.fireworks.ai/inference/v1/models"
@@ -132,13 +132,17 @@ export async function fetchModels(
   });
   if (!resp.ok) throw new Error(`models ${resp.status}`);
   const json = (await resp.json()) as {
-    data: { id: string; name?: string }[];
+    data: { id: string; name?: string; context_length?: number }[];
   };
   return (json.data ?? [])
     .filter((m) => m.id)
     // For Fireworks, only chat-capable models. For OpenRouter the catalog is
     // huge but the user picks freely — we don't try to filter there.
-    .map((m) => ({ id: m.id, label: m.name ?? null }));
+    .map((m) => ({
+      id: m.id,
+      label: m.name ?? null,
+      context_length: m.context_length ?? null,
+    }));
 }
 
 /** Lightweight key check — calls /v1/models, returns {ok, status}. */

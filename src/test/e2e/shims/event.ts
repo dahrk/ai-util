@@ -3,17 +3,16 @@
 // The real API wraps every payload in `{ event, payload, id, windowLabel }`.
 // Our app code uses `e.payload`, so we replicate that envelope here.
 
-import { subscribe, dispatch, currentLabel, type Unlisten } from "./event-bus";
+import {
+  subscribe,
+  dispatch,
+  currentLabel,
+  type EventEnvelope,
+  type Unlisten,
+} from "./event-bus";
 import "./index";
 
 export type UnlistenFn = () => void;
-
-interface EventEnvelope<T> {
-  event: string;
-  payload: T;
-  id: number;
-  windowLabel: string;
-}
 
 let nextId = 1;
 

@@ -7,9 +7,6 @@ import type { Action, AppSettings, CompletionError, Selection } from "./types";
 
 // ── Commands ────────────────────────────────────────────────
 
-export const getSelection = (): Promise<Selection> =>
-  invoke("get_selection");
-
 // `target` is the window label that should receive streaming events. Omit
 // to default to the panel window. Pass "playground" from the dev surface so
 // Panel.tsx's state machine isn't disturbed.
@@ -81,8 +78,6 @@ export interface ModelInfo {
 export const fetchModels = (
   provider: "fireworks" | "openrouter",
 ): Promise<ModelInfo[]> => invoke("fetch_models", { provider });
-
-export const showPanel = (): Promise<void> => invoke("show_panel");
 
 // ── Events ──────────────────────────────────────────────────
 

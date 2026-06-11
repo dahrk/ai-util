@@ -36,7 +36,3 @@ export const PROVIDER_MODELS: Record<Provider, ModelOption[]> = {
     { id: "anthropic/claude-haiku-4-5", label: "Claude Haiku 4.5" },
   ],
 };
-
-export function defaultModelId(provider: Provider): string {
-  return PROVIDER_MODELS[provider][0].id;
-}

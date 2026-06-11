@@ -525,6 +525,18 @@ A/B/C tiering.
   (frozen token sequence), `result`, `error`. Use Playwright's
   `--update-snapshots` for the baseline.
 
+### S14. `fetch_models` no-key static fallback *(A-tier)*
+- **Target:** `settings.spec.ts` (or `model-picker.spec.ts` alongside A9).
+- **Why:** When no API key is configured, both the real backend and the
+  shim (`shims/commands.ts#fetch_models`) return the static
+  `PROVIDER_MODELS` list — but every existing spec seeds a key first, so
+  the fallback branch never runs in e2e. A drift between the fallback
+  shape and `ModelInfo` (e.g. a missing `context_length`) would go
+  unnoticed.
+- **Sketch:** Mount Settings with no keys seeded; open the model
+  dropdown; assert the option ids match `PROVIDER_MODELS.fireworks` and
+  that rendering doesn't throw on the absent context-length chip.
+
 ---
 
 After landing **S1 + S3 + S12** (≈ 30 min total) alongside the

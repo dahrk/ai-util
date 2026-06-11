@@ -21,7 +21,6 @@ function install() {
   window.__TEST_CLIPBOARD__ ??= [];
   window.__TEST_OPENS__ ??= [];
   window.__TEST_PASTES__ ??= [];
-  window.__TEST_HOTKEY_REREGISTERED__ ??= [];
   window.__TEST_PANEL_VISIBLE__ ??= false;
   window.__TEST_COMPLETION_OVERRIDE__ ??= null;
 
@@ -32,7 +31,6 @@ function install() {
       window.__TEST_CLIPBOARD__.length = 0;
       window.__TEST_OPENS__.length = 0;
       window.__TEST_PASTES__.length = 0;
-      window.__TEST_HOTKEY_REREGISTERED__.length = 0;
       window.__TEST_PANEL_VISIBLE__ = false;
       window.__TEST_COMPLETION_OVERRIDE__ = null;
     },
@@ -65,14 +63,8 @@ function install() {
     isPanelVisible() {
       return window.__TEST_PANEL_VISIBLE__;
     },
-    hotkeyHistory() {
-      return [...window.__TEST_HOTKEY_REREGISTERED__];
-    },
     emit(name, payload) {
       dispatch(name, payload, currentLabel());
-    },
-    currentLabel() {
-      return currentLabel();
     },
   };
 }

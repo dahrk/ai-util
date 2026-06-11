@@ -15,10 +15,11 @@
 //! the full Fireworks catalog. Different accounts see different lists.
 
 use async_trait::async_trait;
-use reqwest::{Client, StatusCode};
+use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+use crate::llm::http_error::{classify_http_error, HttpErrorKind};
 use crate::llm::providers::Provider;
 
 /// One row in a provider's model catalog. `label` is `None` when the
@@ -53,15 +54,14 @@ pub enum ProviderError {
     Malformed(String),
 }
 
-fn status_to_provider_err(status: StatusCode, body: String) -> ProviderError {
-    if status == StatusCode::UNAUTHORIZED || status == StatusCode::FORBIDDEN {
-        ProviderError::Unauthorized(body)
-    } else if status == StatusCode::TOO_MANY_REQUESTS {
-        ProviderError::RateLimited(body)
-    } else if status.is_client_error() {
-        ProviderError::BadRequest(format!("{status}: {body}"))
-    } else {
-        ProviderError::ServerError(format!("{status}: {body}"))
+impl From<HttpErrorKind> for ProviderError {
+    fn from(kind: HttpErrorKind) -> Self {
+        match kind {
+            HttpErrorKind::Unauthorized(b) => ProviderError::Unauthorized(b),
+            HttpErrorKind::RateLimited(b) => ProviderError::RateLimited(b),
+            HttpErrorKind::BadRequest(b) => ProviderError::BadRequest(b),
+            HttpErrorKind::ServerError(b) => ProviderError::ServerError(b),
+        }
     }
 }
 
@@ -117,8 +117,7 @@ where
     let status = res.status();
     if !status.is_success() {
         let body = res.text().await.unwrap_or_default();
-        let truncated: String = body.chars().take(300).collect();
-        return Err(status_to_provider_err(status, truncated));
+        return Err(classify_http_error(status, &body).into());
     }
 
     let parsed: R = res

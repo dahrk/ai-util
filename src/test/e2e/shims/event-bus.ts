@@ -7,6 +7,15 @@
 export type Unlisten = () => void;
 export type Listener = (payload: unknown) => void;
 
+/** The envelope the real `@tauri-apps/api` wraps around every payload.
+ *  Shared by the `event` and `window` shims. */
+export interface EventEnvelope<T> {
+  event: string;
+  payload: T;
+  id: number;
+  windowLabel: string;
+}
+
 interface SubKey {
   event: string;
   listener: Listener;

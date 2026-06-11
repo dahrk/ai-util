@@ -100,18 +100,6 @@ pub fn hide_panel(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-pub fn toggle_panel(app: &AppHandle) -> tauri::Result<()> {
-    let Some(window) = app.get_webview_window(PANEL_LABEL) else {
-        return Ok(());
-    };
-    if window.is_visible()? {
-        window.hide()?;
-    } else {
-        show_panel(app)?;
-    }
-    Ok(())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -28,12 +28,12 @@ use futures_util::StreamExt;
 use once_cell::sync::OnceCell;
 use parking_lot::Mutex;
 use reqwest::header::{HeaderMap, HeaderValue, AUTHORIZATION, CONTENT_TYPE};
-use reqwest::{Client, Response, StatusCode};
+use reqwest::{Client, Response};
 use serde::Serialize;
-use tauri::AppHandle;
 use thiserror::Error;
 use tokio_util::sync::CancellationToken;
 
+use crate::llm::http_error::{classify_http_error, HttpErrorKind};
 use crate::llm::prompts::Message;
 use crate::llm::providers::{Provider, ProviderConfig};
 use crate::llm::sse::parse_data_line;
@@ -42,7 +42,7 @@ static HTTP_CLIENT: OnceCell<Client> = OnceCell::new();
 
 /// Called from `setup()` to construct a shared HTTP client with connection
 /// pooling tuned for streaming.
-pub fn init_client(_app: &AppHandle) {
+pub fn init_client() {
     let _ = HTTP_CLIENT.set(
         Client::builder()
             .connect_timeout(Duration::from_secs(10))
@@ -194,8 +194,7 @@ async fn stream_one(
     if !res.status().is_success() {
         let status = res.status();
         let body = res.text().await.unwrap_or_default();
-        let truncated: String = body.chars().take(300).collect();
-        return Err(http_status_to_err(status, truncated));
+        return Err(classify_http_error(status, &body).into());
     }
 
     let mut buffer = String::new();
@@ -230,15 +229,14 @@ async fn stream_one(
     Ok(buffer)
 }
 
-fn http_status_to_err(status: StatusCode, body: String) -> GatewayError {
-    if status == StatusCode::UNAUTHORIZED || status == StatusCode::FORBIDDEN {
-        GatewayError::Unauthorized(body)
-    } else if status == StatusCode::TOO_MANY_REQUESTS {
-        GatewayError::RateLimited(body)
-    } else if status.is_client_error() {
-        GatewayError::BadRequest(format!("{status}: {body}"))
-    } else {
-        GatewayError::ServerError(format!("{status}: {body}"))
+impl From<HttpErrorKind> for GatewayError {
+    fn from(kind: HttpErrorKind) -> Self {
+        match kind {
+            HttpErrorKind::Unauthorized(b) => GatewayError::Unauthorized(b),
+            HttpErrorKind::RateLimited(b) => GatewayError::RateLimited(b),
+            HttpErrorKind::BadRequest(b) => GatewayError::BadRequest(b),
+            HttpErrorKind::ServerError(b) => GatewayError::ServerError(b),
+        }
     }
 }
 

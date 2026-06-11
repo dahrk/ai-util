@@ -72,7 +72,6 @@ declare global {
     __TEST_OPENS__: string[];
     __TEST_PASTES__: string[];
     __TEST_PANEL_VISIBLE__: boolean;
-    __TEST_HOTKEY_REREGISTERED__: string[];
     __TEST_COMPLETION_OVERRIDE__: CompletionOverride | null;
     __TEST__: TestApi;
   }
@@ -82,7 +81,6 @@ if (typeof window !== "undefined") {
   window.__TEST_CLIPBOARD__ ??= [];
   window.__TEST_OPENS__ ??= [];
   window.__TEST_PASTES__ ??= [];
-  window.__TEST_HOTKEY_REREGISTERED__ ??= [];
   window.__TEST_PANEL_VISIBLE__ ??= false;
   window.__TEST_COMPLETION_OVERRIDE__ ??= null;
 }
@@ -131,11 +129,9 @@ export interface TestApi {
   opens(): string[];
   pastes(): string[];
   isPanelVisible(): boolean;
-  hotkeyHistory(): string[];
-  /** Manually emit any event to the current window — escape hatch. */
+  /** Manually emit any event to the current window — escape hatch for
+   *  events without a dedicated helper (e.g. `tauri://blur`). */
   emit(name: string, payload: unknown): void;
-  /** Convenience: which Tauri "window label" this page is pretending to be. */
-  currentLabel(): string;
 }
 
 export type ActionKey = Action;

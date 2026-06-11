@@ -4,7 +4,7 @@
 // has time to install `__TEST__` before any assertion runs. State is wiped
 // at the start of every test (see beforeEach in each spec).
 
-import type { Page, Route } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import type { CompletionOverride, AppSettingsShape } from "../../src/test/e2e/shims/state";
 
 export type Route_ = "/panel" | "/onboarding" | "/settings" | "/playground";
@@ -89,17 +89,4 @@ export function requireFireworksKey(): string {
       "FIREWORKS_API_KEY not set — add it to .env.test or skip these specs.",
     );
   return FIREWORKS_KEY;
-}
-
-/** Block all real network requests except to a whitelisted host. Useful for
- *  the panel spec where we want to make sure nothing leaks out. */
-export async function isolateFromNetwork(page: Page) {
-  await page.route("**/*", (route: Route) => {
-    const url = route.request().url();
-    if (url.startsWith("http://localhost:1420")) return route.continue();
-    if (url.startsWith("ws://localhost:1421")) return route.continue();
-    if (url.startsWith("data:") || url.startsWith("blob:"))
-      return route.continue();
-    return route.abort();
-  });
 }
