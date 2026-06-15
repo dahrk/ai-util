@@ -4,6 +4,10 @@ This file is the source of truth for agents. `AGENTS.md` is a symlink to it
 (`CLAUDE.md`). Keep it short — a **map**, not an encyclopedia. Detailed rules
 live next to the code they govern (see the doc index); update those, not this.
 
+**Docs are part of the change, not a follow-up.** If what you build materially
+alters anything these agent docs describe, update the affected doc in the *same*
+change — see "Keep docs in lockstep" below before you start.
+
 ## What this is
 
 A Tauri 2 + React 18 + TypeScript desktop app that captures selected text on a
@@ -31,6 +35,7 @@ macOS first; Windows handled via platform-trait stubs.
 | Panel state-machine renderer | `src/routes/Panel.tsx` |
 | Zustand panel store (idle→picking→streaming→result/error) | `src/lib/store.ts` |
 | Typed IPC wrappers (invoke/event) | `src/lib/tauri.ts` |
+| IPC event-name constants (backend side of the contract) | `src-tauri/src/events.rs` |
 | Shared FE/BE types | `src/lib/types.ts` |
 | Extensible error registry | `src/lib/errorKinds.ts` |
 | Panel sub-views (ActionPicker, StreamingView, ResultView, ErrorView, …) | `src/components/` |
@@ -39,6 +44,24 @@ macOS first; Windows handled via platform-trait stubs.
 
 ## Working agreements
 
+- **Keep docs in lockstep with the code you ship.** Treat a doc that no longer
+  matches the code as a bug in *this* change, not a discrepancy for someone
+  later to reconcile. A change **materially impacts the docs** — and must update
+  them in the same commit — when it:
+  - adds, removes, renames, or moves a file/module named in the **architecture
+    map** or the `src-tauri/AGENTS.md` **layout** block;
+  - changes a documented **contract** (gateway provider-switch ordering,
+    cancellation/supersession, IPC event names in `events.rs`/`tauri.ts`,
+    settings seeding);
+  - moves a row in the **feature-status** table (specced → beta → implemented,
+    or scope dropped);
+  - changes a **command/flow** the [README.md](README.md) or a `docs/specs/*`
+    file describes, or makes a spec stale (then update the spec and its
+    doc-index line, don't leave it claiming "not implemented").
+
+  When in doubt, ask: *would the next agent be misled by reading the doc instead
+  of the code?* If yes, the doc is in scope. Keep edits minimal and on-map — this
+  file stays a map, so most detail lands in the doc next to the code, not here.
 - **Run / build / test commands:** see [README.md](README.md) (Quick start,
   Build, Testing). Don't restate them here — they drift.
 - **TS:** strict, no `any`; derive state, don't store what you can compute.
@@ -82,7 +105,7 @@ code is authoritative. `IMPLEMENTATION_PLAN.md` wins for scope questions.
 | Onboarding, Settings, tray, live hotkey rebind | implemented |
 | Telemetry overlay (`Cmd+Shift+;`) | implemented |
 | Live model picker (`/v1/models`) | implemented |
-| Dev mode + "keep panel open" toggle | specced |
+| Dev mode (Developer settings section + Playground) + "keep panel open" toggle | implemented |
 | Adaptive output formatting | specced |
 | Quick Command (empty-selection command bar) | beta — specced, not implemented |
 | Windows support | planned (platform stubs only) |

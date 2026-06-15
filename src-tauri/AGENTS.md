@@ -16,6 +16,11 @@ file for the architecture overview and doc index.
 - No `#[cfg(target_os)]` at call sites — go through `crate::platform::PLATFORM`.
 - Run `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test` before
   committing backend changes (see root README for the full pre-commit chain).
+- **Update the docs in the same commit.** Adding/removing/renaming a module
+  means updating the layout block above; touching a gateway/IPC/settings
+  contract means updating its section here (and the matching note in the root
+  map). See the root `AGENTS.md` "Keep docs in lockstep" agreement — it applies
+  to backend changes too.
 
 ## Layout
 
@@ -26,6 +31,7 @@ src/
 ├── selection.rs            # get-selected-text wrapper, A11y error classification
 ├── settings.rs             # tauri-plugin-store load/mutate (spawn_blocking)
 ├── state.rs                # AppState: last_selection + (gen, cancel_token) slot
+├── events.rs               # IPC event-name constants (mirror src/lib/tauri.ts)
 ├── util.rs                 # now_ms(), PANEL_LABEL
 ├── commands/               # selection, completion, settings, window, models
 ├── llm/
@@ -33,7 +39,10 @@ src/
 │   ├── sse.rs              # OpenAI-compatible SSE delta parser
 │   ├── prompts.rs          # Action templates, max_tokens_for, overrides
 │   ├── providers.rs        # Provider enum + ProviderConfig
-│   └── provider_impl.rs    # per-provider trait + factory (/v1/models)
+│   ├── provider_impl.rs    # per-provider trait + factory (/v1/models)
+│   └── http_error.rs       # shared HTTP-status → error-category mapping
+├── window/                 # panel show/hide + cursor-anchored positioning
+│   └── panel.rs            # edge-flip + clamp placement
 └── platform/               # OS abstraction (see below)
 ```
 
