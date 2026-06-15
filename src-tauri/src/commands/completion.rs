@@ -21,6 +21,7 @@ use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use tokio_util::sync::CancellationToken;
 
+use crate::events;
 use crate::llm::gateway::{self, GatewayError, TokenSink};
 use crate::llm::prompts::{self, Action};
 use crate::llm::providers::{Provider, ProviderConfig};
@@ -75,7 +76,7 @@ pub async fn run_completion(
             fireworks_error: Some("No Fireworks key configured.".into()),
             openrouter_error: Some("No OpenRouter key configured.".into()),
         };
-        let _ = app.emit_to(&target_label, "completion_error", &err);
+        let _ = app.emit_to(&target_label, events::COMPLETION_ERROR, &err);
         return Ok(());
     }
 
@@ -100,11 +101,12 @@ pub async fn run_completion(
     let first = first_token_emitted.clone();
     let on_token: TokenSink = gateway::token_sink(move |tok| {
         if !first.swap(true, Ordering::SeqCst) {
-            let _ = app_for_token.emit_to(&target_for_token, "telemetry_first_token", now_ms());
+            let _ =
+                app_for_token.emit_to(&target_for_token, events::TELEMETRY_FIRST_TOKEN, now_ms());
         }
         let _ = app_for_token.emit_to(
             &target_for_token,
-            "completion_token",
+            events::COMPLETION_TOKEN,
             TokenPayload {
                 token: tok.to_string(),
             },
@@ -115,7 +117,7 @@ pub async fn run_completion(
     let on_switch = gateway::switch_sink(move |from, to| {
         let _ = app_for_switch.emit_to(
             &target_for_switch,
-            "provider_switched",
+            events::PROVIDER_SWITCHED,
             SwitchPayload {
                 from: from.label().to_string(),
                 to: to.label().to_string(),
@@ -150,10 +152,16 @@ pub async fn run_completion(
                 if let Err(e) = app_for_task.clipboard().write_text(text.clone()) {
                     tracing::warn!("completion: clipboard auto-write failed: {e}");
                 }
-                let _ =
-                    app_for_task.emit_to(&target_for_task, "telemetry_completion_done", now_ms());
-                let _ =
-                    app_for_task.emit_to(&target_for_task, "completion_done", DonePayload { text });
+                let _ = app_for_task.emit_to(
+                    &target_for_task,
+                    events::TELEMETRY_COMPLETION_DONE,
+                    now_ms(),
+                );
+                let _ = app_for_task.emit_to(
+                    &target_for_task,
+                    events::COMPLETION_DONE,
+                    DonePayload { text },
+                );
             }
             Err(GatewayError::Cancelled) => {
                 tracing::info!("completion cancelled");
@@ -166,14 +174,14 @@ pub async fn run_completion(
                     fireworks_error: fireworks,
                     openrouter_error: openrouter,
                 };
-                let _ = app_for_task.emit_to(&target_for_task, "completion_error", &err);
+                let _ = app_for_task.emit_to(&target_for_task, events::COMPLETION_ERROR, &err);
             }
             Err(other) => {
                 let err = CompletionErrorPayload {
                     fireworks_error: Some(format!("{other}")),
                     openrouter_error: None,
                 };
-                let _ = app_for_task.emit_to(&target_for_task, "completion_error", &err);
+                let _ = app_for_task.emit_to(&target_for_task, events::COMPLETION_ERROR, &err);
             }
         }
     });

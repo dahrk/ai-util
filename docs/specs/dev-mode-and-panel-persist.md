@@ -281,9 +281,9 @@ Both can be on together (developer mode) or independently:
   blur doesn't dismiss otherwise. (Debugging the post-stream UI.)
 - Both: panel sticks around until the hotkey dismiss or app quit.
 
-The hotkey (`toggle_panel`) and the explicit dismiss affordance in
-the panel are **never** gated by either setting — those are always
-user-driven dismissals.
+The hotkey (`hotkey.rs::on_hotkey` hides the panel when it is already
+visible) and the explicit dismiss affordance in the panel are **never**
+gated by either setting — those are always user-driven dismissals.
 
 ### Default value
 
@@ -361,8 +361,9 @@ matches the rest of `AppSettings`.
 ### Open questions
 
 - Should the panel auto-dismiss on the *next* hotkey press even
-  when this setting is on? Today's `toggle_panel` already handles
-  this; no change needed. Confirm with manual testing.
+  when this setting is on? Today's hotkey handler
+  (`hotkey.rs::on_hotkey`) already hides a visible panel; no change
+  needed. Confirm with manual testing.
 - If the user pastes back, edits the source, and re-invokes the
   hotkey while the panel is still open, the panel currently
   re-anchors to the new cursor position. Does that still make

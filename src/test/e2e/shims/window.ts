@@ -5,15 +5,13 @@
 // window blur signal we want to honor, so we register the listeners on the
 // shim event bus — tests can fire them explicitly via `__TEST__.emit("tauri://blur", null)`.
 
-import { subscribe, currentLabel, type Unlisten } from "./event-bus";
+import {
+  subscribe,
+  currentLabel,
+  type EventEnvelope,
+  type Unlisten,
+} from "./event-bus";
 import "./index";
-
-interface EventEnvelope<T> {
-  event: string;
-  payload: T;
-  id: number;
-  windowLabel: string;
-}
 
 interface WindowHandle {
   label: string;

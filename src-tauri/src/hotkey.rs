@@ -10,6 +10,7 @@ use tauri::{App, AppHandle, Emitter, Manager};
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
 use crate::commands::selection::SelectionError;
+use crate::events;
 use crate::state::AppState;
 use crate::util::{now_ms, PANEL_LABEL};
 
@@ -50,7 +51,7 @@ fn register(app: &AppHandle, shortcut: Shortcut) -> tauri::Result<()> {
 }
 
 fn on_hotkey(app: AppHandle) {
-    let _ = app.emit_to(PANEL_LABEL, "telemetry_hotkey_received", now_ms());
+    let _ = app.emit_to(PANEL_LABEL, events::TELEMETRY_HOTKEY_RECEIVED, now_ms());
 
     if let Some(window) = app.get_webview_window(PANEL_LABEL) {
         match window.is_visible() {
@@ -74,12 +75,12 @@ fn on_hotkey(app: AppHandle) {
                     let mut slot = state.last_selection.lock();
                     *slot = Some(selection.text.clone());
                 }
-                if let Err(e) = app.emit_to(PANEL_LABEL, "selection_captured", &selection) {
+                if let Err(e) = app.emit_to(PANEL_LABEL, events::SELECTION_CAPTURED, &selection) {
                     tracing::warn!("emit selection_captured failed: {e}");
                 }
             }
             Ok(Err(SelectionError::PermissionDenied)) => {
-                if let Err(e) = app.emit_to(PANEL_LABEL, "permission_required", &()) {
+                if let Err(e) = app.emit_to(PANEL_LABEL, events::PERMISSION_REQUIRED, &()) {
                     tracing::warn!("emit permission_required failed: {e}");
                 }
             }
@@ -94,6 +95,6 @@ fn on_hotkey(app: AppHandle) {
         if let Err(e) = crate::window::panel::show_panel(&app) {
             tracing::warn!("show_panel failed: {e}");
         }
-        let _ = app.emit_to(PANEL_LABEL, "telemetry_panel_visible", now_ms());
+        let _ = app.emit_to(PANEL_LABEL, events::TELEMETRY_PANEL_VISIBLE, now_ms());
     });
 }

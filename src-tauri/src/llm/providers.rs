@@ -22,7 +22,7 @@ impl Provider {
         provider_for(self).label()
     }
 
-    pub fn url(self) -> &'static str {
+    pub fn chat_url(self) -> &'static str {
         provider_for(self).chat_url()
     }
 
@@ -43,6 +43,6 @@ pub struct ProviderConfig {
 
 impl ProviderConfig {
     pub fn effective_url(&self) -> &str {
-        self.base_url.as_deref().unwrap_or(self.provider.url())
+        self.base_url.as_deref().unwrap_or(self.provider.chat_url())
     }
 }

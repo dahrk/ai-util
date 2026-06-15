@@ -1,6 +1,7 @@
 //! AI Text Actions — Tauri app setup.
 
 mod commands;
+mod events;
 mod hotkey;
 mod llm;
 mod platform;
@@ -62,7 +63,7 @@ pub fn run() {
             }
 
             hotkey::register_default(app)?;
-            llm::gateway::init_client(&app.handle().clone());
+            llm::gateway::init_client();
             build_tray(&app.handle().clone())?;
             build_app_menu(&app.handle().clone())?;
 

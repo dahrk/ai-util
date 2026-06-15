@@ -65,11 +65,9 @@ async function set_api_key({ provider, key }: Args): Promise<AppSettingsShape> {
 }
 
 async function set_hotkey({ shortcut }: Args): Promise<AppSettingsShape> {
-  const next = mutateSettings((s) => {
+  return mutateSettings((s) => {
     s.hotkey = shortcut as string;
   });
-  window.__TEST_HOTKEY_REREGISTERED__.push(shortcut as string);
-  return next;
 }
 
 async function set_model({ provider, model }: Args): Promise<AppSettingsShape> {
@@ -130,6 +128,7 @@ async function fetch_models({ provider }: Args) {
     return PROVIDER_MODELS[provider as "fireworks" | "openrouter"].map((m) => ({
       id: m.id,
       label: m.label,
+      context_length: null,
     }));
   }
   // A thrown error propagates to the frontend, which falls back to the static
@@ -156,8 +155,11 @@ async function hide_panel(): Promise<void> {
 
 async function paste_back({ text }: Args): Promise<void> {
   window.__TEST_PASTES__.push(text as string);
-  // Real backend also writes to the clipboard on completion; paste-back
-  // doesn't touch the clipboard itself. Mirror that here.
+  // The real paste_back writes `text` to the clipboard, synthesizes Cmd+V,
+  // then RESTORES the previous clipboard — so its net clipboard state is
+  // unchanged. A no-op here is observably equivalent. (The result text on
+  // the clipboard comes from completion.rs's auto-copy, mirrored in
+  // run_completion above.)
 }
 
 async function cancel_completion(): Promise<void> {
@@ -337,6 +339,3 @@ export async function dispatchInvoke(
   }
   return h(args ?? {});
 }
-
-// Re-export for window.__TEST__.currentLabel().
-export { currentLabel } from "./event-bus";
